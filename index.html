@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi otra mitad</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #050a08;
+      --bg-dark: #0b1612;
+      --emerald: #10b981;
+      --emerald-glow: #34d399;
+      --gold: #f5d061;
+      --text-light: #e6f4ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cinzel', serif;
+      background: radial-gradient(circle at center, #0e241b 0%, var(--bg-black) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--emerald-glow);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--emerald);
+      animation: floatUp 8s infinite linear;
+      opacity: 0.6;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      50% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 900px;
+      height: 100vh;
+      padding: 20px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .main-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(2.8rem, 9vw, 5.5rem);
+      color: var(--text-light);
+      text-shadow: 0 0 25px var(--emerald), 0 4px 10px #000;
+      height: 45vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 3px;
+    }
+
+    .subtitle {
+      font-size: 1.8rem;
+      color: var(--emerald-glow);
+      margin-bottom: 30px;
+      letter-spacing: 6px;
+    }
+
+    .section-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      color: var(--emerald-glow);
+      margin-bottom: 20px;
+      text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+    }
+
+    .rpg-btn {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-light);
+      background: linear-gradient(145deg, #0d2b20, #06150f);
+      border: 2px solid var(--emerald);
+      border-radius: 10px;
+      padding: 14px 36px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #042b1c, 0 0 15px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s;
+    }
+
+    .rpg-btn:hover {
+      background: linear-gradient(145deg, #134030, #0a2219);
+      box-shadow: 0 6px 0 #042b1c, 0 0 25px rgba(52, 211, 153, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .rpg-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #042b1c, 0 0 10px rgba(16, 185, 129, 0.4);
+    }
+
+    .char-select-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .char-card {
+      width: 210px;
+      background: linear-gradient(160deg, #0f291f, #050a08);
+      border: 2px solid var(--emerald);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 20px rgba(16, 185, 129, 0.25);
+      transform: perspective(800px) rotateY(0deg);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .char-card:hover {
+      transform: perspective(800px) rotateY(6deg) translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9), 0 0 32px rgba(52, 211, 153, 0.65);
+    }
+
+    .char-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(245, 208, 97, 0.65);
+    }
+
+    .char-img-wrap {
+      width: 100%;
+      height: 210px;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--emerald-glow);
+      margin-bottom: 10px;
+    }
+
+    .char-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .char-role {
+      font-size: 0.8rem;
+      color: var(--emerald-glow);
+      margin: 4px 0 8px;
+    }
+
+    .select-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      background: var(--emerald);
+      color: #03150e;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    .char-card.selected .select-badge {
+      background: var(--gold);
+    }
+
+    .hud {
+      margin-bottom: 12px;
+      padding: 6px 20px;
+      border: 1px solid var(--emerald);
+      border-radius: 20px;
+      background: rgba(5, 15, 11, 0.8);
+      color: var(--emerald-glow);
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+    }
+
+    .stage {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-3d {
+      width: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatChar 3.5s ease-in-out infinite;
+    }
+
+    .avatar-3d:nth-child(2) {
+      animation-delay: 0.8s;
+    }
+
+    .avatar-3d img {
+      width: 110px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--emerald);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(16, 185, 129, 0.4);
+      transform: perspective(600px) rotateX(6deg);
+    }
+
+    .avatar-3d.active-pick img {
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(245, 208, 97, 0.7);
+    }
+
+    .char-name {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--emerald-glow);
+    }
+
+    @keyframes floatChar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 650px;
+      background: rgba(7, 19, 14, 0.9);
+      border: 2px solid var(--emerald);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(16, 185, 129, 0.15);
+    }
+
+    .question {
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: center;
+      padding: 12px 18px;
+    }
+
+    .anim-scene {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      position: relative;
+    }
+
+    .anim-scene img {
+      width: 130px;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--emerald-glow);
+      box-shadow: 0 0 25px var(--emerald);
+    }
+
+    .anim-phrase {
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      max-width: 600px;
+      color: var(--text-light);
+      text-shadow: 0 0 12px var(--emerald);
+      line-height: 1.6;
+    }
+
+    .kiss-move-left { animation: kissLeft 1.2s ease forwards; }
+    .kiss-move-right { animation: kissRight 1.2s ease forwards; }
+    @keyframes kissLeft { to { transform: translateX(22px) rotate(6deg); } }
+    @keyframes kissRight { to { transform: translateX(-22px) rotate(-6deg); } }
+
+    .shake { animation: shakeAnim 0.4s ease infinite; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .minigame-inst {
+      margin-bottom: 16px;
+      font-size: 1rem;
+      color: var(--text-light);
+    }
+
+    .minigame-area {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 260px;
+      border: 2px solid var(--emerald);
+      border-radius: 16px;
+      background: rgba(5, 16, 12, 0.85);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .crystal {
+      position: absolute;
+      font-size: 2.2rem;
+      cursor: pointer;
+      animation: pulse 1.4s infinite;
+      user-select: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .end-scene {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .bouquet {
+      font-size: 2.8rem;
+      animation: pulse 1.8s infinite;
+    }
+
+    .final-phrase {
+      font-size: clamp(1.2rem, 3.2vw, 1.8rem);
+      color: var(--emerald-glow);
+      margin-bottom: 28px;
+      line-height: 1.6;
+      max-width: 680px;
+      text-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="particles"></div>
+
+  <!-- 1. INICIO -->
+  <section id="screen-start" class="screen active">
+    <h1 class="main-title">Mi otra mitad</h1>
+    <p class="subtitle">___</p>
+    <button class="rpg-btn" onclick="goToSelect()">Iniciar</button>
+  </section>
+
+  <!-- 2. SELECCIÓN DE PERSONAJE (RAMSÉS O SOLVEIG) -->
+  <section id="screen-select" class="screen">
+    <h2 class="section-title">Elige tu personaje</h2>
+    <div class="char-select-container">
+      <div id="card-ramses" class="char-card" onclick="pickCharacter('ramses')">
+        <div class="char-img-wrap">
+          <img class="img-ramses" alt="Ramsés">
+        </div>
+        <h3>Ramsés</h3>
+        <p class="char-role">Guardián de Jade</p>
+        <span class="select-badge">Seleccionar</span>
+      </div>
+
+      <div id="card-solveig" class="char-card selected" onclick="pickCharacter('solveig')">
+        <div class="char-img-wrap">
+          <img class="img-solveig" alt="Solveig">
+        </div>
+        <h3>Solveig</h3>
+        <p class="char-role">Portadora del Destino</p>
+        <span class="select-badge">Elegida</span>
+      </div>
+    </div>
+    <button class="rpg-btn" onclick="confirmCharacterAndStart()">Entrar al juego</button>
+  </section>
+
+  <!-- 3. JUEGO / PREGUNTAS -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <span id="level-indicator">Nivel 1 · Jugando como Solveig</span>
+    </div>
+
+    <div class="stage">
+      <div id="stage-ramses" class="avatar-3d">
+        <img class="img-ramses" alt="Ramsés">
+        <span class="char-name">Ramsés</span>
+      </div>
+      <div id="stage-solveig" class="avatar-3d active-pick">
+        <img class="img-solveig" alt="Solveig">
+        <span class="char-name">Solveig</span>
+      </div>
+    </div>
+
+    <div class="dialog-box">
+      <p id="question-text" class="question"></p>
+      <div id="options-container" class="options"></div>
+    </div>
+  </section>
+
+  <!-- 4. TRANSICIONES -->
+  <section id="screen-anim" class="screen">
+    <div id="anim-scene" class="anim-scene"></div>
+    <p id="anim-phrase" class="anim-phrase"></p>
+  </section>
+
+  <!-- 5. MINI-JUEGO -->
+  <section id="screen-minigame" class="screen">
+    <h2 class="section-title">Conecta el Destino</h2>
+    <p class="minigame-inst">Toca los 3 cristales esmeralda para avanzar al siguiente nivel</p>
+    <div id="minigame-area" class="minigame-area"></div>
+    <p id="minigame-progress">0 / 3</p>
+  </section>
+
+  <!-- 6. FINAL -->
+  <section id="screen-end" class="screen">
+    <div class="end-scene">
+      <div class="avatar-3d"><img class="img-ramses" alt="Ramsés"></div>
+      <div class="bouquet">💐🌹</div>
+      <div class="avatar-3d"><img class="img-solveig" alt="Solveig"></div>
+    </div>
+    <h2 class="final-phrase">
+      "Ocho mil millones, no me digas que lo nuestro fue suerte. Te amo"
+    </h2>
+    <button class="rpg-btn" onclick="location.reload()">Volver a jugar</button>
+  </section>
+
+  <script>
+    // Coloca ramses.jpg y solveig.jpg en la misma carpeta que este index.html
+    const RAMSES_SRC = "ramses.jpg";
+    const SOLVEIG_SRC = "solveig.jpg";
+
+    const CHARACTERS = {
+      ramses: {
+        nombre: "Ramsés",
+        imagen: RAMSES_SRC,
+        descripcion: "Joven de cabello negro azabache despeinado y ojos azul hielo, con túnica oscura, bordados dorados y detalles en verde esmeralda."
+      },
+      solveig: {
+        nombre: "Solveig",
+        imagen: SOLVEIG_SRC,
+        descripcion: "Joven de cabello negro largo y ondulado, ojos azul intenso, vestido negro elegante con cristales turquesa y tocado floral."
+      }
+    };
+
+    let selectedCharacter = "solveig";
+
+    function applyCharacterImages() {
+      document.querySelectorAll(".img-ramses").forEach(img => { img.src = CHARACTERS.ramses.imagen; });
+      document.querySelectorAll(".img-solveig").forEach(img => { img.src = CHARACTERS.solveig.imagen; });
+    }
+    applyCharacterImages();
+
+    function pickCharacter(key) {
+      selectedCharacter = key;
+      document.getElementById("card-ramses").classList.toggle("selected", key === "ramses");
+      document.getElementById("card-solveig").classList.toggle("selected", key === "solveig");
+      document.querySelector("#card-ramses .select-badge").textContent = key === "ramses" ? "Elegido" : "Seleccionar";
+      document.querySelector("#card-solveig .select-badge").textContent = key === "solveig" ? "Elegida" : "Seleccionar";
+
+      document.getElementById("stage-ramses").classList.toggle("active-pick", key === "ramses");
+      document.getElementById("stage-solveig").classList.toggle("active-pick", key === "solveig");
+      playCorrectSound();
+    }
+
+    const LEVELS = [
+      {
+        level: 1,
+        question: "¿Cuándo inició nuestra primera conversación?",
+        options: [
+          { text: "a) 20 de septiembre", correct: false },
+          { text: "b) 20 de agosto", correct: true },
+          { text: "c) 02 de septiembre", correct: false }
+        ],
+        correctPhrase: "Lo sé, ese día también quedará grabado por siempre en mi memoria.",
+        animType: "hearts"
+      },
+      {
+        level: 2,
+        question: "¿Quien dijo el primer \"te amo\"?",
+        options: [
+          { text: "a) Ramsés", correct: true },
+          { text: "b) Solveig", correct: false }
+        ],
+        correctPhrase: "¿Aún lo recuerdas? Fue el 01 de octubre, a las 00:56 de la madrugada",
+        animType: "kiss"
+      },
+      {
+        level: 3,
+        question: "¿Me creerías sí te digo qué desde ese momento supe qué quería pasar el resto de mi vida contigo?",
+        options: [
+          { text: "a) sí.", correct: true },
+          { text: "b) no.", correct: false, runaway: true }
+        ],
+        correctPhrase: "Entonces, espero que estés preparada para está velada",
+        animType: "lilies"
+      }
+    ];
+
+    let currentLevel = 0;
+    let audioCtx = null;
+    let bgMusicInterval = null;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    }
+
+    function startBgMusic() {
+      if (bgMusicInterval) return;
+      const chords = [
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 329.63],
+        [130.81, 196.0, 246.94, 329.63],
+        [196.0, 246.94, 293.66, 392.0]
+      ];
+      let idx = 0;
+      const playChord = () => {
+        chords[idx].forEach((f, i) => playTone(f, 2.2, "triangle", 0.035, i * 0.08));
+        idx = (idx + 1) % chords.length;
+      };
+      playChord();
+      bgMusicInterval = setInterval(playChord, 2600);
+    }
+
+    function playStartSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.35, "triangle", 0.09, i * 0.1));
+    }
+
+    function playCorrectSound() {
+      [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.3, "sine", 0.1, i * 0.09));
+    }
+
+    function playErrorSound() {
+      playTone(220, 0.25, "sawtooth", 0.07, 0);
+      playTone(170, 0.35, "sawtooth", 0.07, 0.18);
+    }
+
+    function playWinMusic() {
+      if (bgMusicInterval) {
+        clearInterval(bgMusicInterval);
+        bgMusicInterval = null;
+      }
+      const melody = [523.25, 659.25, 783.99, 659.25, 1046.5, 987.77, 1046.5];
+      melody.forEach((f, i) => playTone(f, 0.5, "triangle", 0.1, i * 0.22));
+    }
+
+    function createParticles() {
+      const container = document.getElementById("particles");
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.animationDuration = (5 + Math.random() * 6) + "s";
+        p.style.animationDelay = Math.random() * 5 + "s";
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goToSelect() {
+      initAudio();
+      playStartSound();
+      startBgMusic();
+      showScreen("screen-select");
+    }
+
+    function confirmCharacterAndStart() {
+      playStartSound();
+      currentLevel = 0;
+      loadLevel();
+    }
+
+    function loadLevel() {
+      const data = LEVELS[currentLevel];
+      const pickName = CHARACTERS[selectedCharacter].nombre;
+      document.getElementById("level-indicator").textContent = `Nivel ${data.level} · Jugando como ${pickName}`;
+      document.getElementById("question-text").textContent = data.question;
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+
+      data.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "rpg-btn option-btn";
+        btn.textContent = opt.text;
+
+        if (opt.runaway) {
+          const moveAway = () => {
+            btn.style.position = "fixed";
+            const x = Math.random() * (window.innerWidth - 160);
+            const y = Math.random() * (window.innerHeight - 60);
+            btn.style.left = Math.max(10, x) + "px";
+            btn.style.top = Math.max(10, y) + "px";
+            btn.style.width = "140px";
+            btn.style.zIndex = "999";
+          };
+          btn.addEventListener("mouseenter", moveAway);
+          btn.addEventListener("touchstart", (e) => { e.preventDefault(); moveAway(); });
+          btn.addEventListener("click", (e) => { e.preventDefault(); moveAway(); });
+        } else {
+          btn.addEventListener("click", () => handleAnswer(opt.correct, data));
+        }
+
+        container.appendChild(btn);
+      });
+
+      showScreen("screen-game");
+    }
+
+    function handleAnswer(isCorrect, levelData) {
+      const scene = document.getElementById("anim-scene");
+      const phrase = document.getElementById("anim-phrase");
+
+      if (isCorrect) {
+        playCorrectSound();
+        phrase.textContent = levelData.correctPhrase;
+
+        if (levelData.animType === "hearts") {
+          scene.innerHTML = `<img src="${CHARACTERS.ramses.imagen}" alt="Ramsés"><span>💚💖💚</span>`;
+        } else if (levelData.animType === "kiss") {
+          scene.innerHTML = `
+            <img class="kiss-move-left" src="${CHARACTERS.ramses.imagen}" alt="Ramsés">
+            <span>💋</span>
+            <img class="kiss-move-right" src="${CHARACTERS.solveig.imagen}" alt="Solveig">
+          `;
+        } else if (levelData.animType === "lilies") {
+          scene.innerHTML = `
+            <img src="${CHARACTERS.ramses.imagen}" alt="Ramsés">
+            <span>💐🌹</span>
+            <img src="${CHARACTERS.solveig.imagen}" alt="Solveig">
+          `;
+        }
+
+        showScreen("screen-anim");
+
+        setTimeout(() => {
+          if (currentLevel < LEVELS.length - 1) {
+            startMinigame();
+          } else {
+            playWinMusic();
+            showScreen("screen-end");
+          }
+        }, 3400);
+      } else {
+        playErrorSound();
+        phrase.textContent = "Quiero creer que se te ha movido el dedo en el último momento";
+        scene.innerHTML = `<img class="shake" src="${CHARACTERS.ramses.imagen}" alt="Ramsés"><span>😭💧</span>`;
+        showScreen("screen-anim");
+
+        setTimeout(() => {
+          loadLevel();
+        }, 2800);
+      }
+    }
+
+    function startMinigame() {
+      const area = document.getElementById("minigame-area");
+      const progress = document.getElementById("minigame-progress");
+      area.innerHTML = "";
+      let caught = 0;
+      progress.textContent = "0 / 3";
+
+      function spawnCrystal() {
+        const c = document.createElement("div");
+        c.className = "crystal";
+        c.textContent = "💎";
+        c.style.left = Math.random() * 80 + "%";
+        c.style.top = Math.random() * 75 + "%";
+        c.onclick = () => {
+          playCorrectSound();
+          c.remove();
+          caught++;
+          progress.textContent = `${caught} / 3`;
+          if (caught >= 3) {
+            currentLevel++;
+            loadLevel();
+          } else {
+            spawnCrystal();
+          }
+        };
+        area.appendChild(c);
+      }
+
+      spawnCrystal();
+      showScreen("screen-minigame");
+    }
+  </script>
+</body>
+</html>
